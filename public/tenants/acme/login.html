@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tenant acme - Login</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 360px;
+        margin: 48px auto;
+        padding: 0 16px;
+      }
+      form {
+        display: grid;
+        gap: 12px;
+      }
+      input,
+      button {
+        padding: 8px;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <p><a href="../../">Back to samples</a></p>
+    <h1>Sign in to acme</h1>
+    <p>Same host as the other tenant pages, only the path tells them apart.</p>
+    <form id="login">
+      <label>Username <input type="text" name="username" autocomplete="username" required /></label>
+      <label
+        >Password <input type="password" name="password" autocomplete="current-password" required
+      /></label>
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="result" role="status"></p>
+    <script>
+      document.getElementById('login').addEventListener('submit', event => {
+        event.preventDefault();
+        document.getElementById('result').textContent = 'Signed in to acme';
+      });
+    </script>
+  </body>
+</html>

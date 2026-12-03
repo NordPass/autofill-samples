@@ -3,6 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { DirectionContext } from './utils/DirectionContext';
 import { ThemeContext } from './utils/ThemeContext';
 
+// One host, many accounts told apart by the URL path, like Workday tenants (S6-7767)
+const TENANTS = ['acme', 'globex'];
+
 export const Navigation = () => {
   const { direction, updateDirection } = use(DirectionContext);
   const { theme, updateTheme } = use(ThemeContext);
@@ -204,6 +207,16 @@ export const Navigation = () => {
               <Link className="btn btn-xs btn-ghost hover:btn-neutral" to="/shadowDom">
                 Shadow DOM
               </Link>
+              {/* Real paths, not hash routes: the tenant is read from the URL path */}
+              {TENANTS.map(tenant => (
+                <a
+                  key={tenant}
+                  className="btn btn-xs btn-ghost hover:btn-neutral"
+                  href={`${import.meta.env.BASE_URL}tenants/${tenant}/login.html`}
+                >
+                  Tenant {tenant}
+                </a>
+              ))}
             </div>
           </div>
 
