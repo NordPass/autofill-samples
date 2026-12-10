@@ -58,21 +58,6 @@ export const Navigation = () => {
               </Link>
               <Link
                 className="btn btn-xs btn-ghost hover:btn-primary"
-                to="/passkeysFeatureDetection"
-              >
-                Passkey Features
-              </Link>
-              <Link
-                className="btn btn-xs btn-ghost hover:btn-primary"
-                to="/passkeysResponseDecoder"
-              >
-                Passkey Decoder
-              </Link>
-              <Link className="btn btn-xs btn-ghost hover:btn-primary" to="/passkeysRelatedOrigins">
-                Related Origins
-              </Link>
-              <Link
-                className="btn btn-xs btn-ghost hover:btn-primary"
                 to="/loginWithReadOnlyFields"
               >
                 Read Only
