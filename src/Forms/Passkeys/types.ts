@@ -4,9 +4,33 @@ export enum CoseAlgorithm {
   ES512 = -36,
   EDDSA = -8,
   RS256 = -257,
+  ML_DSA_87 = -50,
+  ML_DSA_65 = -49,
+  ML_DSA_44 = -48,
 }
 
-export type TSelectedAlgs = Record<CoseAlgorithm, boolean>;
+export const COSE_ALGORITHM_NAMES: Record<CoseAlgorithm, string> = {
+  [CoseAlgorithm.ES256]: 'ES256',
+  [CoseAlgorithm.ES384]: 'ES384',
+  [CoseAlgorithm.ES512]: 'ES512',
+  [CoseAlgorithm.EDDSA]: 'EdDSA',
+  [CoseAlgorithm.RS256]: 'RS256',
+  [CoseAlgorithm.ML_DSA_87]: 'ML-DSA-87',
+  [CoseAlgorithm.ML_DSA_65]: 'ML-DSA-65',
+  [CoseAlgorithm.ML_DSA_44]: 'ML-DSA-44',
+};
+
+/** Algorithms offered as checkboxes, in display order. */
+export const COSE_ALGORITHMS: CoseAlgorithm[] = [
+  CoseAlgorithm.ES256,
+  CoseAlgorithm.ES384,
+  CoseAlgorithm.ES512,
+  CoseAlgorithm.EDDSA,
+  CoseAlgorithm.RS256,
+  CoseAlgorithm.ML_DSA_87,
+  CoseAlgorithm.ML_DSA_65,
+  CoseAlgorithm.ML_DSA_44,
+];
 
 export enum UserVerification {
   Required = 'required',
@@ -46,7 +70,8 @@ export interface IRegistrationSettings {
   attachment: AuthenticatorAttachment;
   residentKey: ResidentKey;
   attestation: Attestation;
-  algorithms: TSelectedAlgs;
+  /** Selected algorithms in the order they were selected, which is their priority. */
+  algorithms: CoseAlgorithm[];
   hints: Array<ValueOf<typeof Hint>>;
   timeout: number;
 }

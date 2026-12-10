@@ -27,7 +27,11 @@ import { ModalLogin } from './Forms/ModalLogin.tsx';
 import { Narrow } from './Forms/Narrow.tsx';
 import { OneTimePassword } from './Forms/OneTimePassword.tsx';
 import { Other } from './Forms/Other.tsx';
+import { FeatureDetection } from './Forms/Passkeys/FeatureDetection';
 import { Passkeys } from './Forms/Passkeys/Passkeys';
+import { PasskeysLayout } from './Forms/Passkeys/PasskeysLayout';
+import { RelatedOriginsValidator } from './Forms/Passkeys/RelatedOriginsValidator';
+import { ResponseDecoder } from './Forms/Passkeys/ResponseDecoder';
 import { PersonalInfo } from './Forms/PersonalInfo.tsx';
 import { PersonalInfoCompoundNames } from './Forms/PersonalInfoCompoundNames.tsx';
 import { PersonalInfoPhone } from './Forms/PersonalInfoPhone.tsx';
@@ -93,7 +97,12 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
               <Route path="/threeStepLoginTotp" element={<ThreeStepLoginTotp />} />
               <Route path="/loginSixFieldsTotp" element={<LoginSixFieldsTotp />} />
               <Route path="/loginSuccess" element={<LoginSuccessPage />} />
-              <Route path="/passkeys" element={<Passkeys />} />
+              <Route path="/passkeys" element={<PasskeysLayout />}>
+                <Route index element={<Passkeys />} />
+                <Route path="features" element={<FeatureDetection />} />
+                <Route path="decoder" element={<ResponseDecoder />} />
+                <Route path="related-origins" element={<RelatedOriginsValidator />} />
+              </Route>
               <Route path="/loginWithReadOnlyFields" element={<LoginWithReadOnlyFields />} />
               <Route path="*" element={<AllForms />} />
             </Routes>

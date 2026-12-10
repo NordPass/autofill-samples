@@ -23,13 +23,7 @@ export const Passkeys = () => {
     attachment: AuthenticatorAttachment.All,
     residentKey: ResidentKey.Preferred,
     attestation: Attestation.None,
-    algorithms: {
-      [CoseAlgorithm.ES256]: true,
-      [CoseAlgorithm.ES384]: false,
-      [CoseAlgorithm.ES512]: false,
-      [CoseAlgorithm.EDDSA]: false,
-      [CoseAlgorithm.RS256]: false,
-    },
+    algorithms: [CoseAlgorithm.ES256],
     hints: [],
     timeout: DEFAULT_TIMEOUT,
   });
