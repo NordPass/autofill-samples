@@ -1,5 +1,4 @@
 import type { ILoginSettings, IRegistrationSettings, IStoredCredential } from './types';
-import { CoseAlgorithm } from './types';
 
 const STORED_CREDENTIALS_KEY = 'demoStoredCredentials';
 
@@ -57,13 +56,10 @@ export const getLatestCredential = (): IStoredCredential | null => {
 export const buildPubKeyCredParams = (
   options: IRegistrationSettings,
 ): PublicKeyCredentialParameters[] =>
-  Object.values(CoseAlgorithm)
-    .filter((alg): alg is CoseAlgorithm => typeof alg === 'number')
-    .filter(alg => options.algorithms[alg])
-    .map(alg => ({
-      type: 'public-key',
-      alg,
-    }));
+  options.algorithms.map(alg => ({
+    type: 'public-key',
+    alg,
+  }));
 
 const getTimeoutError = (startedAt: number, timeout: number): string | null => {
   const elapsed = Math.round(performance.now() - startedAt);

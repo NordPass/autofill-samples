@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { IRegistrationSettings } from '../types';
-import { CoseAlgorithm } from '../types';
+import type { CoseAlgorithm, IRegistrationSettings } from '../types';
+import { COSE_ALGORITHM_NAMES, COSE_ALGORITHMS } from '../types';
 
 export interface IAlgorithms {
   registrationSettings: IRegistrationSettings;
@@ -8,10 +8,15 @@ export interface IAlgorithms {
 }
 
 export const Algorithms = ({ registrationSettings, setRegistrationSettings }: IAlgorithms) => {
-  const toggleAlg = (key: CoseAlgorithm) => {
+  const { algorithms } = registrationSettings;
+
+  // Selecting appends to the end, so the array order is the selection order (the priority).
+  const toggleAlg = (alg: CoseAlgorithm) => {
     setRegistrationSettings(previous => ({
       ...previous,
-      algorithms: { ...previous.algorithms, [key]: !previous.algorithms[key] },
+      algorithms: previous.algorithms.includes(alg)
+        ? previous.algorithms.filter(selected => selected !== alg)
+        : [...previous.algorithms, alg],
     }));
   };
 
@@ -19,19 +24,21 @@ export const Algorithms = ({ registrationSettings, setRegistrationSettings }: IA
     <div className="space-y-2">
       Supported Public Key Algorithms
       <div className="grid grid-cols-3 gap-2">
-        {Array.from(Object.keys(CoseAlgorithm)).map((alg, index, algorithms) =>
-          index % 2 ? (
-            <label className="flex items-center gap-2" key={alg}>
-              <input
-                type="checkbox"
-                checked={registrationSettings.algorithms[alg as unknown as CoseAlgorithm]}
-                onChange={() => toggleAlg(alg as unknown as CoseAlgorithm)}
-              />
-              {algorithms[index - 1]}
-              {` (${alg})`}
-            </label>
-          ) : null,
-        )}
+        {COSE_ALGORITHMS.map(alg => (
+          <label className="flex items-center gap-2" key={alg}>
+            <input
+              type="checkbox"
+              checked={algorithms.includes(alg)}
+              onChange={() => toggleAlg(alg)}
+            />
+            {COSE_ALGORITHM_NAMES[alg]}
+            {` (${alg})`}
+          </label>
+        ))}
+      </div>
+      <div className="text-sm">
+        <span className="text-slate-400">Priority (in order of selection): </span>
+        <code>{`[${algorithms.join(', ')}]`}</code>
       </div>
     </div>
   );
