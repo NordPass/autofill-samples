@@ -29,6 +29,7 @@ import { OneTimePassword } from './Forms/OneTimePassword.tsx';
 import { Other } from './Forms/Other.tsx';
 import { FeatureDetection } from './Forms/Passkeys/FeatureDetection';
 import { Passkeys } from './Forms/Passkeys/Passkeys';
+import { RelatedOriginsValidator } from './Forms/Passkeys/RelatedOriginsValidator';
 import { ResponseDecoder } from './Forms/Passkeys/ResponseDecoder';
 import { PersonalInfo } from './Forms/PersonalInfo.tsx';
 import { PersonalInfoCompoundNames } from './Forms/PersonalInfoCompoundNames.tsx';
@@ -98,6 +99,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
               <Route path="/passkeys" element={<Passkeys />} />
               <Route path="/passkeysFeatureDetection" element={<FeatureDetection />} />
               <Route path="/passkeysResponseDecoder" element={<ResponseDecoder />} />
+              <Route path="/passkeysRelatedOrigins" element={<RelatedOriginsValidator />} />
               <Route path="/loginWithReadOnlyFields" element={<LoginWithReadOnlyFields />} />
               <Route path="*" element={<AllForms />} />
             </Routes>
