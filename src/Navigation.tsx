@@ -86,6 +86,9 @@ export const Navigation = () => {
               >
                 TOTP
               </Link>
+              <Link className="btn btn-xs btn-ghost hover:btn-secondary" to="/totpSetup">
+                Setup
+              </Link>
               <Link className="btn btn-xs btn-ghost hover:btn-secondary" to="/totpOneField">
                 Simple
               </Link>
