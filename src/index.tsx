@@ -45,6 +45,7 @@ import { Subscribe } from './Forms/Subscribe.tsx';
 import { ThreeStepLoginTotp } from './Forms/ThreeStepLoginTotp.tsx';
 import { TOTP } from './Forms/TOTP.tsx';
 import { TOTPOneField } from './Forms/TOTPOneField.tsx';
+import { TotpSetup } from './Forms/TotpSetup.tsx';
 import { TwoLogin } from './Forms/TwoLogin.tsx';
 import { DirectionProvider } from './utils/DirectionProvider.tsx';
 import { ThemeProvider } from './utils/ThemeProvider.tsx';
@@ -75,6 +76,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
               <Route path="/subscribe" element={<Subscribe />} />
               <Route path="/mfa" element={<OneTimePassword />} />
               <Route path="/totp" element={<TOTP />} />
+              <Route path="/totpSetup" element={<TotpSetup />} />
               <Route path="/totpOneField" element={<TOTPOneField />} />
               <Route path="/loginRegister" element={<LoginRegister />} />
               <Route path="/builder" element={<Builder />} />
