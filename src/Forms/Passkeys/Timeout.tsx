@@ -8,7 +8,7 @@ export const Timeout = <T extends ILoginSettings | IRegistrationSettings>({
   settings: T;
   setSettings: Dispatch<SetStateAction<T>>;
 }) => (
-  <div className="flex flex-col">
+  <label className="flex flex-col gap-1 text-sm text-slate-300">
     Timeout (ms)
     <input
       type="number"
@@ -21,7 +21,7 @@ export const Timeout = <T extends ILoginSettings | IRegistrationSettings>({
           timeout: Number.parseInt(event.target.value, 10) || 0,
         }))
       }
-      className="bg-slate-900 border border-slate-700 rounded-lg p-2"
+      className="bg-slate-900 border border-slate-700 rounded-lg p-2 text-base text-white"
     />
-  </div>
+  </label>
 );

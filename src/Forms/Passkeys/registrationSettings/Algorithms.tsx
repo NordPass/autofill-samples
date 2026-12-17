@@ -21,9 +21,9 @@ export const Algorithms = ({ registrationSettings, setRegistrationSettings }: IA
   };
 
   return (
-    <div className="space-y-2">
-      Supported Public Key Algorithms
-      <div className="grid grid-cols-3 gap-2">
+    <fieldset className="space-y-2">
+      <legend className="text-sm text-slate-300">Supported Public Key Algorithms</legend>
+      <div className="grid grid-cols-3 gap-2 text-sm">
         {COSE_ALGORITHMS.map(alg => (
           <label className="flex items-center gap-2" key={alg}>
             <input
@@ -40,6 +40,6 @@ export const Algorithms = ({ registrationSettings, setRegistrationSettings }: IA
         <span className="text-slate-400">Priority (in order of selection): </span>
         <code>{`[${algorithms.join(', ')}]`}</code>
       </div>
-    </div>
+    </fieldset>
   );
 };

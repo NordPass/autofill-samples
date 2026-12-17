@@ -82,12 +82,20 @@ export interface ILoginSettings {
   timeout: number;
 }
 
+export interface IStoredPublicKey {
+  /** COSE algorithm of the key, as the attestation object states it. */
+  alg: number;
+  jwk: JsonWebKey;
+}
+
 export interface IStoredCredential {
   id: string;
   username: string;
   /** Base64url user handle. Missing on passkeys registered before the update signals were added. */
   userId?: string;
   credentialId: string;
+  /** Missing on passkeys registered before the signature check was added. */
+  publicKey?: IStoredPublicKey;
   algorithm: number | undefined;
   timestamp: number;
   settings: IRegistrationSettings;
