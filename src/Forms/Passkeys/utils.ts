@@ -48,6 +48,15 @@ export const deleteCredential = (id: string): void => {
   localStorage.setItem(STORED_CREDENTIALS_KEY, JSON.stringify(filtered));
 };
 
+export const renameCredential = (id: string, username: string): void => {
+  const credentials = getStoredCredentials();
+  const credential = credentials.find(c => c.id === id);
+  if (credential) {
+    credential.username = username;
+    localStorage.setItem(STORED_CREDENTIALS_KEY, JSON.stringify(credentials));
+  }
+};
+
 export const getLatestCredential = (): IStoredCredential | null => {
   const credentials = getStoredCredentials();
   return credentials.length > 0 ? credentials[credentials.length - 1] : null;
@@ -80,6 +89,7 @@ export const register = async (
 
   const pubKeyCredParams = buildPubKeyCredParams(options);
   const rpId = window.location.hostname;
+  const userId = randomBytes(16);
 
   if (pubKeyCredParams.length === 0) {
     setOutput('❌ Select at least one algorithm');
@@ -93,7 +103,7 @@ export const register = async (
       ...(rpId ? { id: rpId } : {}),
     },
     user: {
-      id: randomBytes(16),
+      id: userId,
       name: username,
       displayName: username,
     },
@@ -141,6 +151,7 @@ export const register = async (
     const storedCredential: IStoredCredential = {
       id: crypto.randomUUID(),
       username,
+      userId: toBase64Url('', userId),
       credentialId: credIdBase64,
       algorithm: alg,
       timestamp: Date.now(),
@@ -236,5 +247,33 @@ export const login = async (
     );
   } catch (err) {
     setOutput(`❌ Login error:\n${err}`);
+  }
+};
+
+export type TSignal =
+  | 'signalUnknownCredential'
+  | 'signalAllAcceptedCredentials'
+  | 'signalCurrentUserDetails';
+
+export const isSignalSupported = (signal: TSignal) =>
+  typeof globalThis.PublicKeyCredential?.[signal] === 'function';
+
+/** Stored credential IDs are standard base64, the signals take base64url. */
+export const toSignalCredentialId = (credentialId: string) =>
+  credentialId.replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+
+export const sendSignal = async <T extends TSignal>(
+  setOutput: (output: string) => void,
+  signal: T,
+  options: Parameters<(typeof PublicKeyCredential)[T]>[0],
+) => {
+  log(`${signal} OPTIONS`, options);
+
+  try {
+    // TypeScript cannot pair a generic method name with the options type of that same method.
+    await (PublicKeyCredential[signal] as (options: unknown) => Promise<void>)(options);
+    setOutput(`✅ ${signal} sent\n\n${JSON.stringify(options, null, 2)}`);
+  } catch (err) {
+    setOutput(`❌ ${signal} error:\n${err}`);
   }
 };

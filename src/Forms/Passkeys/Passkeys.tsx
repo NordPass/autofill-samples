@@ -86,7 +86,7 @@ export const Passkeys = () => {
         </div>
 
         <div className="bg-slate-800 rounded-xl p-4 shadow">
-          <StoredCredentials key={credentialsRefresh} />
+          <StoredCredentials key={credentialsRefresh} setOutput={setOutput} />
         </div>
       </div>
     </div>
