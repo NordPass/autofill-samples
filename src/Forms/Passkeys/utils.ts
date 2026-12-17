@@ -1,4 +1,6 @@
+import type { ISignatureCheck } from './signature';
 import type { ILoginSettings, IRegistrationSettings, IStoredCredential } from './types';
+import { checkAssertionSignature, checkAttestation } from './signature';
 
 const STORED_CREDENTIALS_KEY = 'demoStoredCredentials';
 
@@ -146,13 +148,16 @@ export const register = async (
 
     // @ts-expect-error -- TypeScript types does not include this function
     const credIdBase64 = new Uint8Array(credential.rawId).toBase64();
-    const alg = (credential.response as AuthenticatorAttestationResponse).getPublicKeyAlgorithm?.();
+    const response = credential.response as AuthenticatorAttestationResponse;
+    const attestation = await checkAttestation(response);
+    const alg = response.getPublicKeyAlgorithm?.() ?? attestation.publicKey?.alg;
 
     const storedCredential: IStoredCredential = {
       id: crypto.randomUUID(),
       username,
       userId: toBase64Url('', userId),
       credentialId: credIdBase64,
+      publicKey: attestation.publicKey,
       algorithm: alg,
       timestamp: Date.now(),
       settings: options,
@@ -162,10 +167,11 @@ export const register = async (
     const allCredentials = getStoredCredentials();
 
     setOutput(
-      `✅ Registration successful!\n\n` +
+      `${attestation.signature.isInvalid ? '❌ Registration response failed the signature check' : '✅ Registration successful!'}\n\n` +
         `Username: ${username}\n` +
         `Credential ID: ${credIdBase64}\n` +
         `Algorithm used: ${alg}\n` +
+        `Attestation signature: ${attestation.signature.text}\n` +
         `Total credentials stored: ${allCredentials.length}\n\n${JSON.stringify(credential, null, 2)}`,
     );
   } catch (err) {
@@ -180,20 +186,15 @@ export const login = async (
 ) => {
   const allCredentials = getStoredCredentials();
   const rpId = window.location.hostname;
+  const name = username?.trim();
 
-  if (allCredentials.length === 0) {
-    setOutput('❌ No credentials registered yet');
-    return;
-  }
+  // Without a username the allow list stays empty, so the authenticator offers every
+  // discoverable passkey it holds for this site, also ones this page no longer stores.
+  const credentialsToUse = name ? allCredentials.filter(c => c.username === name) : [];
 
-  // Filter credentials by username if provided, otherwise use all
-  const credentialsToUse = username?.trim()
-    ? allCredentials.filter(c => c.username === username.trim())
-    : allCredentials;
-
-  if (credentialsToUse.length === 0) {
+  if (name && credentialsToUse.length === 0) {
     setOutput(
-      `❌ No credentials found for username: "${username}"\n\n` +
+      `❌ No credentials found for username: "${name}"\n\n` +
         `Available usernames:\n${allCredentials.map(c => `- ${c.username}`).join('\n')}`,
     );
     return;
@@ -218,7 +219,9 @@ export const login = async (
     setOutput('⏳ Requesting assertion...');
 
     const startedAt = performance.now();
-    const assertion = await navigator.credentials.get({ publicKey });
+    const assertion = (await navigator.credentials.get({
+      publicKey,
+    })) as PublicKeyCredential | null;
     const timeoutError = getTimeoutError(startedAt, options.timeout);
     log('AUTHENTICATION RESPONSE', assertion);
 
@@ -227,17 +230,37 @@ export const login = async (
       return;
     }
 
-    // Find which credential was used for this assertion
-    const usedCredential =
-      credentialsToUse.find(cred => cred.credentialId === (assertion as any)?.id) ||
-      credentialsToUse[0];
+    if (!assertion) {
+      setOutput('❌ Login was not successful');
+      return;
+    }
+
+    const usedCredential = allCredentials.find(
+      cred => toSignalCredentialId(cred.credentialId) === assertion.id,
+    );
+    let signature: ISignatureCheck = {
+      isInvalid: false,
+      text: '⚠️ not checked: this page does not store the passkey',
+    };
+    if (usedCredential) {
+      signature = usedCredential.publicKey
+        ? await checkAssertionSignature(
+            usedCredential.publicKey,
+            assertion.response as AuthenticatorAssertionResponse,
+          )
+        : { isInvalid: false, text: '⚠️ not checked: registered before the page stored keys' };
+    }
 
     setOutput(
-      `✅ Login successful!\n\n` +
-        `Username: ${usedCredential.username}\n` +
-        `Credential ID: ${usedCredential.credentialId}\n` +
-        `Algorithm: ${usedCredential.algorithm}\n` +
-        `Created: ${new Date(usedCredential.timestamp).toLocaleString()}\n` +
+      `${signature.isInvalid ? '❌ Login response failed the signature check' : '✅ Login successful!'}\n\n` +
+        `Sign-in: ${name ? `with username "${name}"` : 'without a username'}\n` +
+        (usedCredential
+          ? `Username: ${usedCredential.username}\n` +
+            `Credential ID: ${usedCredential.credentialId}\n` +
+            `Algorithm: ${usedCredential.algorithm}\n` +
+            `Created: ${new Date(usedCredential.timestamp).toLocaleString()}\n`
+          : `Credential ID: ${assertion.id}\n`) +
+        `Signature: ${signature.text}\n` +
         `Credentials used in this login: ${credentialsToUse.length}\n` +
         `Total credentials available: ${allCredentials.length}\n\n${JSON.stringify(
           assertion,

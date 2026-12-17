@@ -20,9 +20,9 @@ export const Hints = <T extends ILoginSettings | IRegistrationSettings>({
   };
 
   return (
-    <div>
-      Hints (most → least preferred)
-      <div className="grid grid-cols-3 gap-2">
+    <fieldset className="space-y-2">
+      <legend className="text-sm text-slate-300">Hints</legend>
+      <div className="grid grid-cols-3 gap-2 text-sm">
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -50,8 +50,10 @@ export const Hints = <T extends ILoginSettings | IRegistrationSettings>({
           Hybrid
         </label>
       </div>
-      Current order:
-      {` [${settings.hints.join(', ')}]`}
-    </div>
+      <div className="text-sm">
+        <span className="text-slate-400">Order (most to least preferred): </span>
+        <code>{`[${settings.hints.join(', ')}]`}</code>
+      </div>
+    </fieldset>
   );
 };
