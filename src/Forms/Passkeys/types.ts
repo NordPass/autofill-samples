@@ -85,6 +85,8 @@ export interface ILoginSettings {
 export interface IStoredCredential {
   id: string;
   username: string;
+  /** Base64url user handle. Missing on passkeys registered before the update signals were added. */
+  userId?: string;
   credentialId: string;
   algorithm: number | undefined;
   timestamp: number;
